@@ -26,7 +26,10 @@ const FACTORS = {
 };
 
 const hasValue = (v) => typeof v === "number" && !Number.isNaN(v);
-const round = (v) => (hasValue(v) ? Math.round(v) : null);
+// Scores are shown with ONE decimal place everywhere (e.g. 74.6), so the
+// Results page, Dashboard, History and Progress page all show the same
+// number. Display only - the scoring itself is not changed.
+const fmtScore = (v, empty = "—") => (hasValue(v) ? (Math.round(v * 10) / 10).toFixed(1) : empty);
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -91,7 +94,7 @@ const ScoreRing = ({ value, size = 128 }) => {
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <p className="text-3xl font-bold tracking-tight text-slate-900">{hasValue(value) ? Math.round(value) : "—"}</p>
+          <p className="text-3xl font-bold tracking-tight text-slate-900">{fmtScore(value)}</p>
           <p className="-mt-0.5 text-[11px] text-slate-500">out of 100</p>
         </div>
       </div>
@@ -103,7 +106,7 @@ const PartBar = ({ label, value, color }) => (
   <div>
     <div className="flex justify-between text-sm">
       <span className="text-slate-600">{label}</span>
-      <span className="font-semibold text-slate-900">{hasValue(value) ? Math.round(value) : "—"}</span>
+      <span className="font-semibold text-slate-900">{fmtScore(value)}</span>
     </div>
     <div className="mt-1.5 h-2 rounded-full bg-slate-100">
       {hasValue(value) && <div className={`h-2 rounded-full ${color}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />}
@@ -117,7 +120,7 @@ const Change = ({ value, suffix }) => {
   return (
     <p className="text-sm">
       <span className={`font-medium ${up ? "text-green-600" : "text-red-500"}`}>
-        {up ? "▲" : "▼"} {Math.abs(Math.round(value))}
+        {up ? "▲" : "▼"} {fmtScore(Math.abs(value))}
       </span>{" "}
       <span className="text-slate-500">{suffix}</span>
     </p>
@@ -146,7 +149,7 @@ const TrendChart = ({ points }) => {
       <g fill="#fff" stroke="#2563eb" strokeWidth="2">
         {coords.map(([cx, cy], i) => (
           <circle key={i} cx={cx} cy={cy} r="4">
-            <title>{`${fmtShort(points[i].date)}: ${Math.round(points[i].v)}`}</title>
+            <title>{`${fmtShort(points[i].date)}: ${fmtScore(points[i].v)}`}</title>
           </circle>
         ))}
       </g>
@@ -382,7 +385,7 @@ const Dashboard = () => {
         </Card>
         <Card className="p-5">
           <p className="text-sm text-slate-500">Average confidence</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{hasValue(average) ? Math.round(average) : "—"}</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{fmtScore(average)}</p>
           <p className="mt-1 text-xs text-slate-500">Across all completed interviews</p>
         </Card>
         {focus ? (
@@ -392,7 +395,7 @@ const Dashboard = () => {
               Focus area
             </div>
             <p className="mt-1 text-lg font-bold text-slate-900">
-              {FACTORS[focus.key].label} · {round(focus.value)}
+              {FACTORS[focus.key].label} · {fmtScore(focus.value)}
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
               Your lowest factor last time. {FACTORS[focus.key].tip}
@@ -433,8 +436,8 @@ const Dashboard = () => {
                 return (
                   <tr key={s.sessionId}>
                     <td className="px-6 py-3 text-slate-700">{fmtDateTime(s.createdAt)}</td>
-                    <td className="py-3 font-semibold text-slate-900">{hasValue(s.overallScore) ? Math.round(s.overallScore) : "—"}</td>
-                    <td className="py-3 text-slate-500">{hasValue(t?.textual_score) ? Math.round(t.textual_score) : "—"}</td>
+                    <td className="py-3 font-semibold text-slate-900">{fmtScore(s.overallScore)}</td>
+                    <td className="py-3 text-slate-500">{fmtScore(t?.textual_score)}</td>
                     <td className="py-3">
                       {done ? (
                         <span className="text-xs font-medium text-green-700">● Completed</span>

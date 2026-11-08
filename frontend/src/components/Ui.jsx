@@ -24,6 +24,11 @@ export const inputClass =
 
 export const hasValue = (v) => typeof v === "number" && !Number.isNaN(v);
 
+// Scores are shown with ONE decimal place everywhere (e.g. 74.6), so the
+// Results page, Dashboard, History and Progress page all show the same
+// number. Display only - the scoring itself is not changed.
+export const fmtScore = (v, empty = "—") => (hasValue(v) ? (Math.round(v * 10) / 10).toFixed(1) : empty);
+
 /** Page title row: optional small blue label, title, description and buttons on the right. */
 export const PageHeader = ({ eyebrow, title, description, actions, children }) => (
   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -161,10 +166,10 @@ export const scoreTone = (score) => {
 
 /** Square score tile used in lists. Not finished = "…", no score = "N/A". */
 export const ScoreTile = ({ score, finished = true }) => {
-  const text = !finished ? "…" : hasValue(score) ? Math.round(score) : "N/A";
+  const text = !finished ? "…" : fmtScore(score, "N/A");
   const cls = finished ? scoreTone(score).soft : "bg-slate-100 text-slate-500";
   return (
-    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-base font-semibold ${cls}`}>{text}</span>
+    <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-sm font-semibold ${cls}`}>{text}</span>
   );
 };
 

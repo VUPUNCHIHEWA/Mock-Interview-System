@@ -89,6 +89,14 @@ const InterviewSetup = () => {
     const [deviceCheck, setDeviceCheck] = useState({ status: 'idle', message: '' }); // idle | checking | success | error
     const [audioLevel, setAudioLevel] = useState(0);
     const [isLaunching, setIsLaunching] = useState(false);
+    // v1.1: user can turn live hints off (expert review, rule C11). Default ON; scoring is not affected.
+    const [showHints, setShowHints] = useState(() => {
+        try { return localStorage.getItem('showLiveHints') !== 'false'; } catch { return true; }
+    });
+    const toggleHints = (on) => {
+        setShowHints(on);
+        try { localStorage.setItem('showLiveHints', on ? 'true' : 'false'); } catch { /* ignore */ }
+    };
     const [startError, setStartError] = useState(''); // shown on the page (no alert popup)
 
     // Automatic checks
@@ -293,6 +301,7 @@ const InterviewSetup = () => {
                         totalQuestions: response.data.totalQuestions,
                         // null when the check was skipped -> no personal calibration
                         gazeBaseline: gazeBaselineRef.current,
+                        showHints,
                     },
                 });
                 return;
@@ -436,7 +445,20 @@ const InterviewSetup = () => {
                                 <Keyboard size={15} className="mt-0.5 shrink-0 text-slate-400" />
                                 <span>The interview uses the keyboard: <b>Enter</b> to start and answer, <b>Space</b> to hear a question again.</span>
                             </li>
+                            <li className="flex items-start gap-1.5">
+                                <Info size={15} className="mt-0.5 shrink-0 text-slate-400" />
+                                <span><b>Privacy:</b> your camera image is analysed live and never saved. Your voice is sent for transcription and then deleted.</span>
+                            </li>
                         </ul>
+                        <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                            <input
+                                type="checkbox"
+                                checked={showHints}
+                                onChange={e => toggleHints(e.target.checked)}
+                                className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                            />
+                            Show live hints during my answers (e.g. "Look up - at the camera")
+                        </label>
                     </div>
 
                     {/* Buttons */}

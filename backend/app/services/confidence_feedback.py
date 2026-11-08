@@ -66,6 +66,18 @@ def _pct(v):
     return f"{_half_up(v)}%"
 
 
+def _half_up_1(v):
+    """Round to ONE decimal place, .05 up - same as the score shown on the
+    results page (Math.round(v * 10) / 10)."""
+    return _half_up(v * 10) / 10
+
+
+def _score_pct(v):
+    """A factor SCORE in the feedback text, with one decimal place (e.g.
+    74.6%), so it matches the number on the factor bar."""
+    return f"{_half_up_1(v):.1f}%"
+
+
 def _item(factor, group, score, measured, message, tip=None, sort_score=None):
     return {
         # Used only to order the list (removed before returning).
@@ -85,7 +97,7 @@ def _item(factor, group, score, measured, message, tip=None, sort_score=None):
 def _eye_contact(score):
     if not _has(score):
         return None
-    measured = f"Eye contact score {_pct(score)} (full marks when your eyes are within {GAZE_TOLERANCE_DEG}° of the camera)"
+    measured = f"Eye contact score {_score_pct(score)} (full marks when your eyes are within {GAZE_TOLERANCE_DEG}° of the camera)"
     if score >= STRONG_AT_OR_ABOVE:
         return "strength", _item(
             "Eye Contact", "Visual", score, measured,
@@ -102,7 +114,7 @@ def _eye_contact(score):
 def _head_pose(score):
     if not _has(score):
         return None
-    measured = (f"Head pose score {_pct(score)} (full marks when your head turns less than "
+    measured = (f"Head pose score {_score_pct(score)} (full marks when your head turns less than "
                 f"{HEAD_YAW_TOLERANCE_DEG}° left/right and {HEAD_PITCH_TOLERANCE_DEG}° up/down)")
     if score >= STRONG_AT_OR_ABOVE:
         return "strength", _item(
@@ -172,7 +184,7 @@ def _filler_words_old(fw):
     if not fw or not _has(fw.get("score")):
         return None
     score = fw["score"]
-    measured = f"Filler words score {_pct(score)} (older scoring)"
+    measured = f"Filler words score {_score_pct(score)} (older scoring)"
     if score >= STRONG_AT_OR_ABOVE:
         return "strength", _item("Filler Words", "Vocal", score, measured,
                                  "You used few filler words such as \"um\" and \"uh\".")
@@ -209,7 +221,7 @@ def _pitch_variation(pv):
     pvq = pv.get("value")
     full = pv.get("fullMarksAtOrAbove", PVQ_FULL_MARKS)
     measured = (f"Pitch variation {_half_up(pvq * 100)}% of your average pitch "
-                f"(full marks at {_half_up(full * 100)}% or more)") if _has(pvq) else f"Pitch variation score {_pct(score)}"
+                f"(full marks at {_half_up(full * 100)}% or more)") if _has(pvq) else f"Pitch variation score {_score_pct(score)}"
     if score >= STRONG_AT_OR_ABOVE:
         return "strength", _item(
             "Pitch Variation", "Vocal", score, measured,

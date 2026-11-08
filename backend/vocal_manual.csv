@@ -1,0 +1,18 @@
+﻿clip,manual_words,manual_answer_seconds,manual_long_pause_seconds,manual_long_pause_count,praat_mean_hz,praat_sd_hz,gender,rater1,rater2,rater3,notes
+audio_1792815881.wav,49,19.4,0,0,,,,,,,fast
+audio_1792815881.webm,49,19.4,0,0,,,,,,,fast
+audio_1792815916 copy.wav,17,20.1,0,0,,,,,,,slow
+audio_1792815916.webm,18,20.6,0,0,,,,,,,slow
+session_session_1792815856\audio_1792815881.wav,51,20.0,0,0,,,,,,,fast
+session_session_1792815856\audio_1792815881.webm,51,20.0,0,0,,,,,,,fast
+session_session_1792815856\audio_1792815916 copy.wav,19,21.0,0,0,,,,,,,slow
+session_session_1792815856\audio_1792815916.wav,18,20.6,0,0,,,,,,,slow
+session_session_1792815856\audio_1792815916.webm,18,20.6,0,0,,,,,,,slow
+session_session_1792815856\audio_1792815958.wav,5,23.0,12.5,2,,,,,,,pauses
+session_session_1792815856\audio_1792815958.webm,5,23.0,12.5,2,,,,,,,pauses
+session_session_1792815856\audio_1792815977.wav,9,5.6,0,0,,,,,,,normal
+session_session_1792815856\audio_1792815977.webm,9,5.6,0,0,,,,,,,normal
+session_session_1792815856\audio_1792815989.wav,0,1.8,0,0,,,,,,,silent
+session_session_1792815856\audio_1792815989.webm,0,1.8,0,0,,,,,,,silent
+session_session_1792815856\audio_1792815996.wav,0,1.6,0,0,,,,,,,silent
+session_session_1792815856\audio_1792815996.webm,0,1.6,0,0,,,,,,,silent

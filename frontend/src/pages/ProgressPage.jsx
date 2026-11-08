@@ -56,6 +56,11 @@ const RANGES = [
 
 const hasValue = (v) => v !== null && v !== undefined && !Number.isNaN(v);
 
+// Scores are shown with ONE decimal place everywhere (e.g. 74.6), so the
+// Results page, Dashboard, History and Progress page all show the same
+// number. Display only - the scoring itself is not changed.
+const fmtScore = (v, empty = '—') => (hasValue(v) ? (Math.round(v * 10) / 10).toFixed(1) : empty);
+
 const valueOf = (session, factorKey) =>
     factorKey === 'overall' ? session.overall_score : session.factors?.[factorKey];
 
@@ -78,7 +83,7 @@ const ChangeText = ({ value, className = '' }) => {
     const up = value >= 0;
     return (
         <span className={className} style={{ color: up ? UP_COLOR : DOWN_COLOR }}>
-            {up ? '▲' : '▼'} {Math.abs(value).toFixed(2)}%
+            {up ? '▲' : '▼'} {fmtScore(Math.abs(value))}%
         </span>
     );
 };
@@ -89,7 +94,7 @@ const ChartTooltip = ({ active, payload, factorLabel }) => {
     return (
         <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg">
             <div className="text-slate-500">{fmtDateTime(p.t)}</div>
-            <div className="mt-0.5 text-sm font-semibold text-slate-900">{factorLabel}: {p.v.toFixed(1)}</div>
+            <div className="mt-0.5 text-sm font-semibold text-slate-900">{factorLabel}: {fmtScore(p.v)}</div>
         </div>
     );
 };
@@ -112,7 +117,7 @@ const FactorRow = ({ label, value, detail }) => (
     <div>
         <div className="flex items-baseline justify-between text-sm">
             <span className="text-slate-600">{label}</span>
-            <span className={`font-semibold ${scoreTone(value).text}`}>{hasValue(value) ? Math.round(value) : 'N/A'}</span>
+            <span className={`font-semibold ${scoreTone(value).text}`}>{fmtScore(value, 'N/A')}</span>
         </div>
         <ScoreBar value={value} className="mt-1.5 h-1.5" />
         {detail && <p className="mt-1 text-xs text-slate-500">{detail}</p>}
@@ -276,7 +281,7 @@ const ProgressPage = () => {
                             <div>
                                 <p className="text-sm font-medium text-slate-500">{factor.label} · latest</p>
                                 <p className="mt-1 text-4xl font-bold tracking-tight text-slate-900">
-                                    {hasValue(last) ? last.toFixed(1) : '—'}
+                                    {fmtScore(last)}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-500">
                                     {points.length} interview{points.length === 1 ? '' : 's'} in this period
@@ -290,7 +295,7 @@ const ProgressPage = () => {
                                         ? { backgroundColor: '#f1f5f9', color: '#64748b' }
                                         : { backgroundColor: change >= 0 ? '#f0fdf4' : '#fef2f2', color: change >= 0 ? UP_COLOR : DOWN_COLOR }}
                                 >
-                                    {!hasValue(change) ? '—' : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%`}
+                                    {!hasValue(change) ? '—' : `${change >= 0 ? '▲' : '▼'} ${fmtScore(Math.abs(change))}%`}
                                 </span>
                             </div>
                         </div>
@@ -359,7 +364,7 @@ const ProgressPage = () => {
                                                 y={first}
                                                 stroke={BASE_COLOR}
                                                 strokeDasharray="3 4"
-                                                label={<BaselinePill text={`Start ${first.toFixed(1)}`} />}
+                                                label={<BaselinePill text={`Start ${fmtScore(first)}`} />}
                                             />
                                         )}
                                         <Tooltip
@@ -433,8 +438,8 @@ const ProgressPage = () => {
                                 {hasValue(low) && <div className="h-full rounded-full bg-blue-600" style={{ width: `${lhPos}%` }} />}
                             </div>
                             <div className="mt-2 flex justify-between text-sm">
-                                <span><span className="text-xs text-slate-500">Low </span><b className="text-slate-900">{hasValue(low) ? low.toFixed(1) : '—'}</b></span>
-                                <span><span className="text-xs text-slate-500">High </span><b className="text-slate-900">{hasValue(high) ? high.toFixed(1) : '—'}</b></span>
+                                <span><span className="text-xs text-slate-500">Low </span><b className="text-slate-900">{fmtScore(low)}</b></span>
+                                <span><span className="text-xs text-slate-500">High </span><b className="text-slate-900">{fmtScore(high)}</b></span>
                             </div>
                             <p className="mt-2 text-xs text-slate-500">The bar shows where your latest score sits between them.</p>
                         </Card>
@@ -461,7 +466,7 @@ const ProgressPage = () => {
                                                 <div className="text-right">
                                                     <p className="text-xs text-slate-500">Confidence</p>
                                                     <p className={`text-2xl font-bold ${scoreTone(s.overall_score).text}`}>
-                                                        {hasValue(s.overall_score) ? Math.round(s.overall_score) : 'N/A'}
+                                                        {fmtScore(s.overall_score, 'N/A')}
                                                     </p>
                                                 </div>
                                                 <button

@@ -11,7 +11,7 @@ Purpose:
 What the app uses now (General Interview - the only mode in the UI):
     1. MANDATORY_OPENING_QUESTIONS - the same 3 warm-up questions, always
        first, in a fixed order.
-    2. GENERAL_QUESTION_BANK - 56 general behavioural questions suitable
+    2. GENERAL_QUESTION_BANK - 53 general behavioural questions suitable
        for any IT undergraduate, grouped by the NACE Career Readiness
        Competencies (2025). Sources are listed next to the bank below
        (University of Kansas HR behavioural questions, adapted; questions
@@ -73,6 +73,8 @@ SRC_KU = "KU"
 SRC_NACE = "NACE"
 SRC_ORIG = "ORIG"
 
+# v1.1 (after expert review): Q6, Q28, Q37 removed (I-CVI <= .50); Q8, Q11, Q12,
+# Q23, Q26, Q53, Q54 reworded (I-CVI .75 or unclear). Bank = 53 questions.
 GENERAL_QUESTION_BANK = [
     # --- Teamwork ---
     {"question": "Give me an example of a time you worked on a team. What was your role and what did you contribute?", "competency": "Teamwork", "source": SRC_KU},
@@ -80,15 +82,14 @@ GENERAL_QUESTION_BANK = [
     {"question": "Tell me about a time you worked with a difficult team member. How did you handle it?", "competency": "Teamwork", "source": SRC_KU},
     {"question": "Tell me about a team project that did not succeed. What happened and what did you learn?", "competency": "Teamwork", "source": SRC_KU},
     {"question": "Tell me about a time you disagreed with a team member. How was it resolved?", "competency": "Teamwork", "source": SRC_KU},
-    {"question": "Would you rather work on a project on your own or as part of a team? Why?", "competency": "Teamwork", "source": SRC_KU},
     {"question": "Describe a group project where team members had very different ideas. How did the team reach a decision?", "competency": "Teamwork", "source": SRC_NACE},
-    {"question": "Tell me about a time you worked in a team to complete a project.", "competency": "Teamwork", "source": SRC_ORIG},
+    {"question": "Tell me about a university group project. What was your part, and how did you help the team finish on time?", "competency": "Teamwork", "source": SRC_ORIG},
 
     # --- Communication ---
     {"question": "Describe a time you had to explain a technical idea to someone without a technical background. How did you do it?", "competency": "Communication", "source": SRC_KU},
     {"question": "Tell me about a time you had to teach someone a new skill or tool. What approach did you take?", "competency": "Communication", "source": SRC_KU},
-    {"question": "Give an example of a time you used your speaking skills to persuade a person or a group.", "competency": "Communication", "source": SRC_KU},
-    {"question": "Tell me about a time you had to change your communication style for a particular person.", "competency": "Communication", "source": SRC_KU},
+    {"question": "Give an example of a time you used your presentation skills to pitch an idea or a system design to others.", "competency": "Communication", "source": SRC_KU},
+    {"question": "Tell me about a time you had to explain something differently for a particular person, such as a lecturer, a client or a non-IT friend.", "competency": "Communication", "source": SRC_KU},
     {"question": "Tell me about a time you received important project information. How and when did you share it with your team?", "competency": "Communication", "source": SRC_KU},
     {"question": "What is the most important piece of writing you have produced, such as a report or project documentation, and why?", "competency": "Communication", "source": SRC_KU},
     {"question": "Describe a presentation you gave at university. How did you prepare, and how did it go?", "competency": "Communication", "source": SRC_NACE},
@@ -101,14 +102,13 @@ GENERAL_QUESTION_BANK = [
     {"question": "Tell me about a time you had to analyse information and make a recommendation.", "competency": "Critical Thinking", "source": SRC_KU},
     {"question": "Describe the steps you go through to make an important decision. Give an example.", "competency": "Critical Thinking", "source": SRC_KU},
     {"question": "Tell me about a time you had to make a quick decision. How did you decide?", "competency": "Critical Thinking", "source": SRC_KU},
-    {"question": "Describe a challenging situation you faced and how you handled it.", "competency": "Critical Thinking", "source": SRC_ORIG},
+    {"question": "Describe a challenging situation you faced in a university project and how you handled it.", "competency": "Critical Thinking", "source": SRC_ORIG},
     {"question": "Tell me about a bug or technical problem that took you a long time to fix. How did you finally solve it?", "competency": "Critical Thinking", "source": SRC_NACE},
 
     # --- Leadership ---
     {"question": "Tell me about a time you showed leadership skills.", "competency": "Leadership", "source": SRC_KU},
-    {"question": "Tell me about a time you took the lead on a difficult project.", "competency": "Leadership", "source": SRC_KU},
+    {"question": "Tell me about a time you took the lead on a difficult task in a university or group project.", "competency": "Leadership", "source": SRC_KU},
     {"question": "Have you ever coached or helped someone else to succeed? Tell me about it.", "competency": "Leadership", "source": SRC_KU},
-    {"question": "Describe a situation that challenged you as a leader. How did you deal with it?", "competency": "Leadership", "source": SRC_KU},
     {"question": "What qualities make a good leader? Give an example of a time you showed one of them.", "competency": "Leadership", "source": SRC_KU},
     {"question": "Tell me about a project you were responsible for. How did you carry it out, and what was the result?", "competency": "Leadership", "source": SRC_KU},
     {"question": "Tell me about a time you motivated others to do their best.", "competency": "Leadership", "source": SRC_KU},
@@ -119,7 +119,6 @@ GENERAL_QUESTION_BANK = [
     {"question": "Tell me about a time you had to manage several important tasks or deadlines at once.", "competency": "Professionalism", "source": SRC_KU},
     {"question": "How do you prioritise your tasks when you have multiple deadlines? Give an example.", "competency": "Professionalism", "source": SRC_KU},
     {"question": "Tell me about a time you were under a lot of pressure. How did you handle it?", "competency": "Professionalism", "source": SRC_KU},
-    {"question": "Tell me about a time you disagreed with a rule or an approach. What did you do?", "competency": "Professionalism", "source": SRC_KU},
     {"question": "Tell me about a mistake you made and what you learned from it.", "competency": "Professionalism", "source": SRC_KU},
     {"question": "Tell me about a project that did not go according to plan. What did you change, and what was the result?", "competency": "Professionalism", "source": SRC_KU},
     {"question": "Describe a time you kept a commitment even though it was difficult.", "competency": "Professionalism", "source": SRC_NACE},
@@ -139,8 +138,8 @@ GENERAL_QUESTION_BANK = [
     # --- Technology ---
     {"question": "Tell me about a tool or technology you had to learn quickly for a project. How did you learn it?", "competency": "Technology", "source": SRC_NACE},
     {"question": "Describe a time you used technology to make a task faster or easier.", "competency": "Technology", "source": SRC_NACE},
-    {"question": "Tell me about a time a tool or system you were using failed. What did you do?", "competency": "Technology", "source": SRC_NACE},
-    {"question": "Have you ever had to think about the ethical use of technology or data in a project? Tell me about it.", "competency": "Technology", "source": SRC_NACE},
+    {"question": "Tell me about a time a tool or system stopped working while you were doing a project. What did you do?", "competency": "Technology", "source": SRC_NACE},
+    {"question": "Have you ever had to think about the ethical use of technology or data in a project, for example user privacy or survey data? Tell me about it.", "competency": "Technology", "source": SRC_NACE},
 
     # --- Equity & Inclusion ---
     {"question": "Tell me about a time you worked with people whose background or point of view was very different from yours.", "competency": "Equity & Inclusion", "source": SRC_NACE},

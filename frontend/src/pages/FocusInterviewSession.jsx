@@ -109,6 +109,7 @@ const FocusInterviewSession = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { sessionId, firstQuestion, gazeBaseline, role, totalQuestions: stateTotal } = location.state || { sessionId: "demo_session", firstQuestion: null };
+    const showHints = location.state?.showHints !== false; // v1.1 hints toggle (default ON)
     // Custom Practice asks all of the student's questions; standard = 6.
     const totalQuestions = stateTotal || TOTAL_QUESTIONS;
     const isCustomPractice = role === 'Custom Practice';
@@ -802,7 +803,7 @@ const FocusInterviewSession = () => {
                         </div>
                     )}
 
-                    {measuring && !faceWarning && coaching.length > 0 && (
+                    {showHints && measuring && !faceWarning && coaching.length > 0 && (
                         <div className="mt-2 rounded-xl bg-amber-500/15 border border-amber-400/60 px-3 py-1.5 space-y-0.5">
                             {coaching.map(code => (
                                 <div key={code} className="text-[12px] font-black text-amber-200">

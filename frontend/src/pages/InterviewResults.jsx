@@ -27,7 +27,10 @@ const scoreTone = (score) => {
     return { bar: 'bg-red-500', text: 'text-red-600', soft: 'bg-red-50 text-red-700' };
 };
 
-const fmtNum = (v) => (hasValue(v) ? Math.round(v) : '—');
+// Scores are shown with ONE decimal place everywhere (e.g. 74.6), so the
+// Results page, Dashboard, History and Progress page all show the same
+// number. Display only - the scoring itself is not changed.
+const fmtNum = (v) => (hasValue(v) ? (Math.round(v * 10) / 10).toFixed(1) : '—');
 
 // ---------------------------------------------------------------------------
 // Small UI pieces
@@ -74,7 +77,7 @@ const FactorRow = ({ label, score, detail }) => (
     <div>
         <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="text-slate-700">{label}</span>
-            <span className={`font-semibold ${scoreTone(score).text}`}>{hasValue(score) ? Math.round(score) : 'N/A'}</span>
+            <span className={`font-semibold ${scoreTone(score).text}`}>{hasValue(score) ? fmtNum(score) : 'N/A'}</span>
         </div>
         <Bar value={score} className="mt-1.5 h-1.5" />
         {detail && <p className="mt-1 text-xs text-slate-500">{detail}</p>}
@@ -91,7 +94,7 @@ const PartCard = ({ icon, title, score, missingText, factors, children }) => {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-600"><Icon size={16} /></span>
                 {title}
             </p>
-            <p className="text-2xl font-bold text-slate-900">{hasValue(score) ? Math.round(score) : '—'}</p>
+            <p className="text-2xl font-bold text-slate-900">{fmtNum(score)}</p>
         </div>
         {hasValue(score) ? <Bar value={score} className="mt-3 h-2" /> : <p className="mt-2 text-xs text-slate-500">{missingText}</p>}
         {factors.length > 0 && (
@@ -127,7 +130,7 @@ const FeedbackItem = ({ item, kind }) => {
                     )}
                 </div>
                 {hasValue(item.score) && (
-                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${scoreTone(item.score).soft}`}>{Math.round(item.score)}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${scoreTone(item.score).soft}`}>{fmtNum(item.score)}</span>
                 )}
             </div>
             <p className="mt-2 text-sm leading-relaxed text-slate-700">{item.message}</p>
@@ -404,7 +407,7 @@ const InterviewResults = () => {
                             <div className="flex items-baseline justify-between text-sm">
                                 <span className="flex items-center gap-1.5 text-slate-700"><FileText size={14} className="text-slate-400" /> Answer score</span>
                                 <span className="font-semibold text-slate-700">
-                                    {hasValue(textualScore) ? Math.round(textualScore) : notEvaluatedCount > 0 ? 'Pending' : 'N/A'}
+                                    {hasValue(textualScore) ? fmtNum(textualScore) : notEvaluatedCount > 0 ? 'Pending' : 'N/A'}
                                 </span>
                             </div>
                             <Bar value={textualScore} className="mt-1.5 h-1.5" />
