@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { notifyProfileUpdated } from '../utils/currentUser';
+import { notifyProfileUpdated, readLoginUser } from '../utils/Currentuser';
 import { Save, Loader2 } from 'lucide-react';
-import { PageHeader, Card, Alert, PageLoader, Field, btn, inputClass } from '../components/ui';
+import { PageHeader, Card, Alert, PageLoader, Field, btn, inputClass } from '../components/Ui';
+import { LIMITS, checkEmail, checkGithub, checkLinkedIn, checkLength, onlyErrors, apiError } from '../utils/validation';
 
 const API = "http://localhost:8000";
 
@@ -47,6 +48,7 @@ const Profile = () => {
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [error, setError] = useState('');
     const [dirty, setDirty] = useState(false);
+    const [fieldErrors, setFieldErrors] = useState({}); // { field: message }
 
     const userId = localStorage.getItem("userId");
 
@@ -56,7 +58,19 @@ const Profile = () => {
             return;
         }
         axios.get(`${API}/profile/${userId}`)
-            .then(response => setProfile(prev => ({ ...prev, ...response.data })))
+            .then(response => {
+                // Empty name / email are filled from the Sign up details (ASSUMPTIONS I31)
+                const data = response.data || {};
+                const login = readLoginUser();
+                const clean = (v) => (typeof v === 'string' ? v : '');
+                setProfile(prev => {
+                    const next = { ...prev };
+                    Object.keys(prev).forEach(k => { next[k] = clean(data[k]); });
+                    next.full_name = next.full_name.trim() || clean(login.name).trim();
+                    next.email = next.email.trim() || clean(login.email).trim();
+                    return next;
+                });
+            })
             .catch(err => {
                 console.error("Failed to load profile:", err);
                 setError("Could not load your profile. Please check that the backend is running.");
@@ -68,13 +82,30 @@ const Profile = () => {
         setProfile(prev => ({ ...prev, [field]: value }));
         setSaveSuccess(false);
         setDirty(true);
+        setFieldErrors(prev => ({ ...prev, [field]: '' }));
     };
+
+    // Same rules as backend/app/schemas.py ProfileUpdateRequest (ASSUMPTIONS J5)
+    const validate = () => onlyErrors({
+        full_name: checkLength(profile.full_name, LIMITS.name, 'Full name'),
+        email: checkEmail(profile.email),
+        university: checkLength(profile.university, LIMITS.shortText, 'University'),
+        degree: checkLength(profile.degree, LIMITS.shortText, 'Degree programme'),
+        github: checkGithub(profile.github),
+        linkedin: checkLinkedIn(profile.linkedin),
+    });
 
     const handleSave = async (e) => {
         e?.preventDefault();
-        setSaving(true);
         setSaveSuccess(false);
         setError('');
+        const errors = validate();
+        setFieldErrors(errors);
+        if (Object.keys(errors).length) {
+            setError('Please fix the highlighted fields.');
+            return;
+        }
+        setSaving(true);
         try {
             await axios.put(`${API}/profile/${userId}`, profile);
             setSaveSuccess(true);
@@ -83,7 +114,7 @@ const Profile = () => {
             notifyProfileUpdated();
         } catch (err) {
             console.error("Failed to save profile:", err);
-            setError("Could not save your changes. Please try again.");
+            setError(apiError(err, "Could not save your changes. Please try again."));
         } finally {
             setSaving(false);
         }
@@ -96,6 +127,8 @@ const Profile = () => {
         value: profile[key] || "",
         onChange: (e) => handleChange(key, e.target.value),
         className: inputClass,
+        'aria-invalid': !!fieldErrors[key],
+        'aria-describedby': fieldErrors[key] ? `profile-${key}-error` : undefined,
     });
 
     return (
@@ -130,29 +163,29 @@ const Profile = () => {
 
             <Card className="mt-5 divide-y divide-slate-100">
                 <Section title="Personal details" description="Your name is shown in the sidebar and on the dashboard.">
-                    <Field id="profile-full_name" label="Full name">
-                        <input type="text" placeholder="Enter your full name" autoComplete="name" {...field('full_name')} />
+                    <Field id="profile-full_name" label="Full name" error={fieldErrors.full_name}>
+                        <input type="text" placeholder="Enter your full name" autoComplete="name" maxLength={LIMITS.name} {...field('full_name')} />
                     </Field>
-                    <Field id="profile-email" label="Contact email" hint="Shown on your profile. Your log in email does not change.">
-                        <input type="email" placeholder="you@example.com" autoComplete="email" {...field('email')} />
+                    <Field id="profile-email" label="Contact email" hint="Shown on your profile. Your log in email does not change." error={fieldErrors.email}>
+                        <input type="email" placeholder="you@example.com" autoComplete="email" maxLength={LIMITS.email} {...field('email')} />
                     </Field>
                 </Section>
 
                 <Section title="Academic details" description="Your university and degree programme.">
-                    <Field id="profile-university" label="University">
-                        <input type="text" placeholder="Enter your university" {...field('university')} />
+                    <Field id="profile-university" label="University" error={fieldErrors.university}>
+                        <input type="text" placeholder="Enter your university" maxLength={LIMITS.shortText} {...field('university')} />
                     </Field>
-                    <Field id="profile-degree" label="Degree programme">
-                        <input type="text" placeholder="e.g. BSc (Hons) Information Technology" {...field('degree')} />
+                    <Field id="profile-degree" label="Degree programme" error={fieldErrors.degree}>
+                        <input type="text" placeholder="e.g. BSc (Hons) Information Technology" maxLength={LIMITS.shortText} {...field('degree')} />
                     </Field>
                 </Section>
 
                 <Section title="Professional links" description="Links to your GitHub and LinkedIn profiles.">
-                    <Field id="profile-github" label="GitHub username">
-                        <input type="text" placeholder="your-github-username" {...field('github')} />
+                    <Field id="profile-github" label="GitHub username" error={fieldErrors.github}>
+                        <input type="text" placeholder="your-github-username" maxLength={LIMITS.github} {...field('github')} />
                     </Field>
-                    <Field id="profile-linkedin" label="LinkedIn profile URL">
-                        <input type="url" placeholder="https://linkedin.com/in/your-profile" {...field('linkedin')} />
+                    <Field id="profile-linkedin" label="LinkedIn profile URL" error={fieldErrors.linkedin}>
+                        <input type="url" placeholder="https://linkedin.com/in/your-profile" maxLength={LIMITS.shortText} {...field('linkedin')} />
                     </Field>
                 </Section>
             </Card>

@@ -207,7 +207,7 @@ export const SubmitButton = ({ loading, loadingText, disabled = false, children 
 export const errorMessage = (error, fallback) => {
   const detail = error?.response?.data?.detail;
   if (typeof detail === "string") return detail;
-  if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
+  if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg).replace(/^Value error,\s*/i, "");
   if (error?.response?.data?.message) return error.response.data.message;
   if (!error?.response) return "Cannot reach the server. Please check that the backend is running.";
   return fallback;

@@ -16,6 +16,7 @@ async def send_otp_email(receiver_email: str, otp: str):
         <p>Your OTP code is:</p>
         <h1>{otp}</h1>
         <p>Please enter this code to verify your account.</p>
+        <p>This code expires in 10 minutes. If you ask for a new code, this one stops working.</p>
         """,
         subtype="html",
     )

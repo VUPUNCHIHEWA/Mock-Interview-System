@@ -15,6 +15,7 @@ class User(Base):
     is_verified = Column(Boolean, default=False)
     otp = Column(String, nullable=True)
     otp_expiry = Column(DateTime, nullable=True)
+    otp_attempts = Column(Integer, default=0)  # wrong code tries (ASSUMPTIONS J3)
 
     cv = relationship("CVData", back_populates="owner", uselist=False)
 

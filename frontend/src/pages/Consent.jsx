@@ -4,11 +4,7 @@ import { Video, Mic, Database, GraduationCap } from "lucide-react";
 import { AuthLayout, AuthSteps, AuthHeading } from "../components/Authlayout";
 import { APP_NAME } from "../config/Brand";
 
-// ---------------------------------------------------------------------------
-// Consent text. Written to match what the app really does (ASSUMPTIONS G1,
-// G3, I11). If data handling changes (for example KEEP_AUDIO_RECORDINGS=true
-// in backend/.env, or a different AI provider), update this text too.
-// ---------------------------------------------------------------------------
+
 const CONSENT_POINTS = [
   {
     icon: Video,

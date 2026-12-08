@@ -75,7 +75,7 @@ def _half_up_1(v):
 def _score_pct(v):
     """A factor SCORE in the feedback text, with one decimal place (e.g.
     74.6%), so it matches the number on the factor bar."""
-    return f"{_half_up_1(v):.1f}%"
+    return f"{_half_up_1(v):.1f} out of 100"
 
 
 def _item(factor, group, score, measured, message, tip=None, sort_score=None):

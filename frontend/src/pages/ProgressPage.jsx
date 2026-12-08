@@ -17,15 +17,17 @@ import { PageHeader, Card, CardHeader, Alert, PageLoader, EmptyState, ScoreBar, 
 //         factors). (Interviews no longer have a job role or level.)
 //         The dashed line is the BASELINE = the first score in the selected
 //         time range. Parts of the line above it are green (improved), parts
-//         below it are red (dropped). The badge shows the % change from the
-//         first to the latest score in the range.
+//         below it are red (dropped). The badge shows the change in points
+//         (latest score minus first score) in the range.
 // BELOW:  one card per interview (newest first) with its overall score and
 //         the score of each of the 5 factors.
 //
 // Data: GET /api/progress-timeline/{userId} (see progress_tracker.py).
 // UI redesign (Oct 2026): light style like the rest of the app; the factor
-// filter is a row of buttons. Calculations (ranges, baseline, % change,
+// filter is a row of buttons. Calculations (ranges, baseline, change,
 // statistics, low/high) are unchanged.
+// Dec 2026: the change badge and "Change over time" now show the change in
+// score points instead of a % change (display only; scores are unchanged).
 // ---------------------------------------------------------------------------
 
 const API = "http://localhost:8000";
@@ -64,9 +66,10 @@ const fmtScore = (v, empty = '—') => (hasValue(v) ? (Math.round(v * 10) / 10).
 const valueOf = (session, factorKey) =>
     factorKey === 'overall' ? session.overall_score : session.factors?.[factorKey];
 
-const pctChange = (first, last) => {
-    if (!hasValue(first) || !hasValue(last) || first === 0) return null;
-    return ((last - first) / first) * 100;
+// Change from the first to the latest score, in score points (not %).
+const pointChange = (first, last) => {
+    if (!hasValue(first) || !hasValue(last)) return null;
+    return last - first;
 };
 
 const startOfYear = (now) => new Date(new Date(now).getFullYear(), 0, 1).getTime();
@@ -83,7 +86,7 @@ const ChangeText = ({ value, className = '' }) => {
     const up = value >= 0;
     return (
         <span className={className} style={{ color: up ? UP_COLOR : DOWN_COLOR }}>
-            {up ? '▲' : '▼'} {fmtScore(Math.abs(value))}%
+            {up ? '▲' : '▼'} {fmtScore(Math.abs(value))} points
         </span>
     );
 };
@@ -174,12 +177,12 @@ const ProgressPage = () => {
 
     const first = points[0]?.v;
     const last = points[points.length - 1]?.v;
-    const change = points.length >= 2 ? pctChange(first, last) : null;
+    const change = points.length >= 2 ? pointChange(first, last) : null;
 
     // Statistics (change over fixed periods, like the reference design).
     const periodChange = (startMs) => {
         const p = pointsSince(startMs);
-        return p.length >= 2 ? pctChange(p[0].v, p[p.length - 1].v) : null;
+        return p.length >= 2 ? pointChange(p[0].v, p[p.length - 1].v) : null;
     };
     const stats = [
         { label: '24 hours', value: periodChange(now - DAY) },
@@ -295,7 +298,7 @@ const ProgressPage = () => {
                                         ? { backgroundColor: '#f1f5f9', color: '#64748b' }
                                         : { backgroundColor: change >= 0 ? '#f0fdf4' : '#fef2f2', color: change >= 0 ? UP_COLOR : DOWN_COLOR }}
                                 >
-                                    {!hasValue(change) ? '—' : `${change >= 0 ? '▲' : '▼'} ${fmtScore(Math.abs(change))}%`}
+                                    {!hasValue(change) ? '—' : `${change >= 0 ? '▲' : '▼'} ${fmtScore(Math.abs(change))} points`}
                                 </span>
                             </div>
                         </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Video, ArrowRight, Target, Loader2, AlertCircle } from "lucide-react";
-import { useCurrentUser } from "../utils/currentUser";
+import { useCurrentUser } from "../utils/Currentuser";
 
 const API = "http://localhost:8000";
 

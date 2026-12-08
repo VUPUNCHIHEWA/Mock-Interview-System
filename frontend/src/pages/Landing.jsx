@@ -15,7 +15,7 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
-import { APP_NAME, APP_TAGLINE, INSTITUTION } from "../config/brand";
+import { APP_NAME, APP_TAGLINE, INSTITUTION } from "../config/Brand";
 
 // ---------------------------------------------------------------------------
 // Page content (kept here so the text is easy to edit)

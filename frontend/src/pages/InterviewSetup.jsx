@@ -3,26 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { Loader2, Info, Mic, Camera, XCircle, ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, AlertCircle, Keyboard } from 'lucide-react';
 
-// ---------------------------------------------------------------------------
-// Start Interview = automatic Camera & Microphone check.
-//
-// Opened from "Start Interview" (Dashboard / Sidebar). Every session is a
-// General Interview (general questions only) in Voice + Camera mode.
-//
-// The student cannot just click "Looks good" any more. The page CHECKS:
-//   * Camera: the interview's own face detector (MediaPipe, via
-//     /api/check-face) must find the face clearly and the student must be
-//     roughly facing the camera, for several frames in a row. Problems are
-//     explained (too dark, face not found, face unclear, not facing camera).
-//     Once passed, it stays passed (checking stops), like the mic check.
-//     While passing, the student is looking at the camera, so the measured
-//     gaze angles are saved as their personal "looking at the camera"
-//     calibration (gazeBaseline) and used by Eye Contact in the interview.
-//   * Microphone: the student is asked to say something; speech must be
-//     heard above a loudness level for long enough.
-// Only when both pass does the "Start interview" button become active.
-// "Skip check" is still available (no personal gaze calibration then).
-// ---------------------------------------------------------------------------
+
 
 const API = "http://localhost:8000";
 
@@ -31,12 +12,14 @@ const GENERAL_INTERVIEW_ROLE = "General Interview";
 // Must match CUSTOM_PRACTICE_ROLE in backend custom_practice.py
 const CUSTOM_PRACTICE_ROLE = "Custom Practice";
 
-// --- ASSUMPTION - not literature-derived --- device-check thresholds.
+
 const FACE_FRAMES_NEEDED = 3;          // "ready" face frames in a row (~2-3 s)
 const FACE_CHECK_GAP_MS = 600;         // gap between face-check requests
 const VOICE_RMS_THRESHOLD = 0.02;      // loudness (RMS, 0-1) that counts as speech
 const VOICE_SECONDS_NEEDED = 1.5;      // total speech time needed
 const VOICE_HINT_AFTER_SECONDS = 8;    // "we can't hear you" hint after this long
+
+const GAZE_BASELINE_MAX_DEG = 10;
 
 const FACE_MESSAGES = {
     CHECKING: "Look straight at the camera while we check...",
@@ -44,6 +27,7 @@ const FACE_MESSAGES = {
     NO_FACE: "Face not detected. Sit in front of the camera, a little closer, with light on your face.",
     FACE_UNCLEAR: "Your face is hard to see. Add more light in front of you (not behind you).",
     NOT_FACING_CAMERA: "Please look straight at the camera.",
+    LOOK_AT_LENS: "Look at the camera lens itself (not at this text) for a moment.",
     OK: "Your face is clearly visible.",
     ERROR: "Camera check is not responding. Check that the backend is running.",
 };
@@ -126,6 +110,9 @@ const InterviewSetup = () => {
     // is old and switches its camera off at once - otherwise that stream was
     // never stopped and the camera light stayed on after leaving the page.
     const startIdRef = useRef(0);
+    // True after a calibration was rejected (student was not looking at the
+    // camera): keeps the "look at the lens" message until the check passes.
+    const lensWarnRef = useRef(false);
 
     const stopTest = () => {
         startIdRef.current += 1;   // cancels any camera request still opening
@@ -168,10 +155,20 @@ const InterviewSetup = () => {
                 const samples = gazeSamplesRef.current;
                 if (samples.length > 0) {
                     const median = (arr) => { const a = [...arr].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
-                    gazeBaselineRef.current = {
+                    const baseline = {
                         yaw: median(samples.map(g => g.yaw)),
                         pitch: median(samples.map(g => g.pitch)),
                     };
+                    if (Math.hypot(baseline.yaw, baseline.pitch) > GAZE_BASELINE_MAX_DEG) {
+                        // The student was not looking at the camera (e.g. reading
+                        // this page). Do not save it - check again.
+                        faceStreakRef.current = 0;
+                        gazeSamplesRef.current = [];
+                        lensWarnRef.current = true;
+                        setFaceReason('LOOK_AT_LENS');
+                        return;
+                    }
+                    gazeBaselineRef.current = baseline;
                 }
                 // Passed once = passed (like the mic check). Stop checking.
                 faceOkRef.current = true;
@@ -180,7 +177,7 @@ const InterviewSetup = () => {
                 setFaceReason('OK');
                 return;
             }
-            setFaceReason(reason === 'OK' ? 'CHECKING' : reason);
+            setFaceReason(reason === 'OK' ? (lensWarnRef.current ? 'LOOK_AT_LENS' : 'CHECKING') : reason);
         } catch (err) {
             console.error("Face check failed:", err);
             faceStreakRef.current = 0;
@@ -203,7 +200,7 @@ const InterviewSetup = () => {
         stopTest();
         const myStartId = startIdRef.current;
         setFaceOk(false); setFaceReason('CHECKING'); faceStreakRef.current = 0; faceOkRef.current = false;
-        gazeSamplesRef.current = []; gazeBaselineRef.current = null;
+        gazeSamplesRef.current = []; gazeBaselineRef.current = null; lensWarnRef.current = false;
         setVoiceOk(false); setVoiceProgress(0); setVoiceHint(false);
         voiceSecondsRef.current = 0; voiceOkRef.current = false;
         setDeviceCheck({ status: 'checking', message: 'Requesting camera & microphone access...' });
@@ -331,9 +328,26 @@ const InterviewSetup = () => {
         ? `Your ${customQuestions.length} Custom Practice questions, read aloud in a random order.`
         : '6 general interview questions, read aloud one by one.';
 
+    // Show the "look at the camera" prompt while the face check is running.
+    const showLensPrompt = deviceCheck.status === 'success' && !faceOk;
+
     return (
         <div>
             <canvas ref={canvasRef} className="hidden" />
+
+            {/* Calibration prompt: top centre of the screen, right under a
+                laptop camera, so reading it keeps the eyes near the lens. */}
+            {showLensPrompt && (
+                <div
+                    role="status"
+                    className="fixed left-1/2 top-2 z-50 flex -translate-x-1/2 flex-col items-center"
+                >
+                    <span className="h-3 w-3 animate-ping rounded-full bg-blue-500" aria-hidden="true" />
+                    <div className="mt-1 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg">
+                        👁 Look at your camera lens until the Camera ✓ appears
+                    </div>
+                </div>
+            )}
 
             {/* Header */}
             <button

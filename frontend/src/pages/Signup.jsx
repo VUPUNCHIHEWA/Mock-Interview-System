@@ -16,6 +16,9 @@ const API = "http://127.0.0.1:8000";
 
 // Must match MIN_PASSWORD_LENGTH in backend/app/services/auth_service.py
 const MIN_PASSWORD_LENGTH = 8;
+// Upper limits, same as backend/app/schemas.py (ASSUMPTIONS J1)
+const MAX_NAME_LENGTH = 100;
+const MAX_PASSWORD_LENGTH = 72;
 
 // Simple email format check (the backend sends a code to confirm it is real)
 const looksLikeEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -37,16 +40,18 @@ function Signup() {
     const cleanEmail = email.trim();
 
     if (!cleanName) return setError("Please enter your full name.");
+    if (cleanName.length > MAX_NAME_LENGTH) return setError(`Name must be ${MAX_NAME_LENGTH} characters or fewer.`);
     if (!looksLikeEmail(cleanEmail)) return setError("Please enter a valid email address.");
     if (password.length < MIN_PASSWORD_LENGTH) {
       return setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
     }
+    if (new TextEncoder().encode(password).length > MAX_PASSWORD_LENGTH) {
+      return setError(`Password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`);
+    }
 
     setLoading(true);
     try {
-      // Target role and experience level were removed from this form:
-      // the interview has no role selection (ASSUMPTIONS D1) and the
-      // experience level was never used. The backend treats both as optional.
+      
       await axios.post(`${API}/signup`, {
         name: cleanName,
         email: cleanEmail,
@@ -78,6 +83,7 @@ function Signup() {
           type="text"
           autoComplete="name"
           placeholder="e.g. Kasun Perera"
+          maxLength={MAX_NAME_LENGTH}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -88,6 +94,7 @@ function Signup() {
           type="email"
           autoComplete="email"
           placeholder="you@example.com"
+          maxLength={254}
           hint="We'll send a 6-digit code to verify it."
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -98,6 +105,7 @@ function Signup() {
           label="Password"
           autoComplete="new-password"
           placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+          maxLength={MAX_PASSWORD_LENGTH}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

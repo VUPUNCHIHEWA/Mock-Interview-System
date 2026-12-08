@@ -34,6 +34,14 @@ def _add_missing_visual_metric_columns():
             if col not in existing:
                 conn.execute(text(f"ALTER TABLE interview_responses ADD COLUMN {col} FLOAT"))
                 print(f"✅ Added column interview_responses.{col}")
+    # Verification code expiry and wrong-try counter on users
+    # (form validation review, 30 Nov 2026).
+    existing = {c["name"] for c in inspect(engine).get_columns("users")}
+    with engine.begin() as conn:
+        for col, col_type in (("otp_expiry", "TIMESTAMP"), ("otp_attempts", "INTEGER DEFAULT 0")):
+            if col not in existing:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN {col} {col_type}"))
+                print(f"✅ Added column users.{col}")
 
 
 _add_missing_visual_metric_columns()

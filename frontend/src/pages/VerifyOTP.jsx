@@ -171,10 +171,11 @@ function VerifyOTP() {
                 <span className="font-medium text-slate-800">{emailFromState}</span>.{" "}
                 <Link to="/signup" className="font-medium text-blue-600 hover:text-blue-700">
                   Wrong email?
-                </Link>
+                </Link>{" "}
+                The code works for 10 minutes.
               </>
             ) : (
-              <>Enter your email and the {CODE_LENGTH}-digit code we sent you.</>
+              <>Enter your email and the {CODE_LENGTH}-digit code we sent you. The code works for 10 minutes.</>
             )
           }
         />

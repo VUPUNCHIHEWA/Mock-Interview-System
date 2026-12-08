@@ -57,6 +57,10 @@ function Login() {
       setError("Please enter your email and password.");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     setLoading(true);
     try {

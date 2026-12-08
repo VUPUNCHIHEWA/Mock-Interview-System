@@ -4,6 +4,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { Save, Download, Loader2, RefreshCw, Check, FolderGit2 } from 'lucide-react';
 import { PageHeader, Card, Alert, Field, btn, inputClass } from '../components/Ui';
+import { LIMITS, checkEmail, checkPhone, checkGithub, checkLength, onlyErrors, apiError } from '../utils/validation';
 
 // Template 1: Modern Layout (Your Original Styling)
 const ModernTemplate = ({ cvData, selectedProjects }) => (
@@ -292,8 +293,37 @@ const CVBuilder = () => {
         fetchSavedData();
     }, []);
 
+    const [fieldErrors, setFieldErrors] = useState({}); // { field: message }
+
     const handleChange = (e) => {
         setCvData({ ...cvData, [e.target.name]: e.target.value });
+        setFieldErrors(prev => ({ ...prev, [e.target.name]: '' }));
+    };
+
+    // Same rules as backend/app/schemas.py CVSaveRequest (ASSUMPTIONS J5).
+    // The full name is required only to download the PDF.
+    const validate = (forDownload = false) => onlyErrors({
+        fullName: checkLength(cvData.fullName, LIMITS.name, 'Full name', forDownload),
+        role: checkLength(cvData.role, LIMITS.shortText, 'Professional title'),
+        email: checkEmail(cvData.email),
+        phone: checkPhone(cvData.phone),
+        summary: checkLength(cvData.summary, LIMITS.longText, 'Summary'),
+        education: checkLength(cvData.education, LIMITS.longText, 'Education'),
+        skills: checkLength(cvData.skills, LIMITS.longText, 'Skills'),
+        certifications: checkLength(cvData.certifications, LIMITS.longText, 'Certifications'),
+        publications: checkLength(cvData.publications, LIMITS.longText, 'Publications'),
+        github: checkGithub(githubUser),
+    });
+
+    // Shows the field messages; returns true when everything is fine.
+    const runChecks = (forDownload) => {
+        const errors = validate(forDownload);
+        setFieldErrors(errors);
+        if (Object.keys(errors).length) {
+            setMessage({ tone: 'error', text: 'Please fix the highlighted fields.' });
+            return false;
+        }
+        return true;
     };
 
     const handleSave = async () => {
@@ -303,8 +333,10 @@ const CVBuilder = () => {
             return;
         }
 
-        setSaveLoading(true);
         setMessage(null);
+        if (!runChecks(false)) return;
+
+        setSaveLoading(true);
         const payload = {
             user_id: parseInt(userId),
             full_name: cvData.fullName,
@@ -316,7 +348,7 @@ const CVBuilder = () => {
             skills: cvData.skills,
             certifications: cvData.certifications,
             publications: cvData.publications,
-            github_username: githubUser
+            github_username: githubUser.trim()
         };
 
         try {
@@ -324,7 +356,7 @@ const CVBuilder = () => {
             setMessage({ tone: 'success', text: response.data.message || "Your CV details were saved." });
         } catch (err) {
             console.error("Save failed:", err);
-            setMessage({ tone: 'error', text: "Could not save your CV details. Please try again." });
+            setMessage({ tone: 'error', text: apiError(err, "Could not save your CV details. Please try again.") });
         } finally {
             setSaveLoading(false);
         }
@@ -334,8 +366,10 @@ const CVBuilder = () => {
         const element = cvPreviewRef.current;
         if (!element) return;
 
-        setIsDownloading(true);
         setMessage(null);
+        if (!runChecks(true)) return;
+
+        setIsDownloading(true);
         try {
             const canvas = await html2canvas(element, {
                 scale: 3,
@@ -350,7 +384,9 @@ const CVBuilder = () => {
 
             const pdf = new jsPDF('p', 'mm', [imgWidth, imgHeight]);
             pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-            pdf.save(`${cvData.fullName || 'CV'}_${selectedTemplate.toUpperCase()}.pdf`);
+            // Characters that are not allowed in file names are removed
+            const safeName = (cvData.fullName || 'CV').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'CV';
+            pdf.save(`${safeName}_${selectedTemplate.toUpperCase()}.pdf`);
         } catch (error) {
             console.error("Download Error:", error);
             setMessage({ tone: 'error', text: "Could not create the PDF. Please try again." });
@@ -365,9 +401,14 @@ const CVBuilder = () => {
             setGithubError("Please enter a GitHub username.");
             return;
         }
+        const bad = checkGithub(githubUser);
+        if (bad) {
+            setGithubError(bad);
+            return;
+        }
         setLoading(true);
         try {
-            const response = await axios.get(`https://api.github.com/users/${githubUser.trim()}/repos?sort=updated`);
+            const response = await axios.get(`https://api.github.com/users/${encodeURIComponent(githubUser.trim())}/repos?sort=updated`);
             setGithubRepos(response.data);
             if (!response.data.length) setGithubError("This GitHub user has no public repositories.");
         } catch {
@@ -397,7 +438,11 @@ const CVBuilder = () => {
     };
 
     const input = (name, placeholder, extra = {}) => (
-        <input id={`cv-${name}`} name={name} value={cvData[name]} placeholder={placeholder} onChange={handleChange} className={inputClass} {...extra} />
+        <input
+            id={`cv-${name}`} name={name} value={cvData[name]} placeholder={placeholder} onChange={handleChange} className={inputClass}
+            aria-invalid={!!fieldErrors[name]} aria-describedby={fieldErrors[name] ? `cv-${name}-error` : undefined}
+            {...extra}
+        />
     );
 
     return (
@@ -448,25 +493,25 @@ const CVBuilder = () => {
 
                     <Card className="space-y-4 p-5">
                         <h2 className="text-sm font-semibold text-slate-900">Personal information</h2>
-                        <Field id="cv-fullName" label="Full name">{input('fullName', 'e.g. Kasun Perera', { autoComplete: 'name' })}</Field>
-                        <Field id="cv-role" label="Professional title">{input('role', 'e.g. Software Engineering Intern')}</Field>
+                        <Field id="cv-fullName" label="Full name" hint="Needed to download the PDF." error={fieldErrors.fullName}>{input('fullName', 'e.g. Kasun Perera', { autoComplete: 'name', maxLength: LIMITS.name })}</Field>
+                        <Field id="cv-role" label="Professional title" error={fieldErrors.role}>{input('role', 'e.g. Software Engineering Intern', { maxLength: LIMITS.shortText })}</Field>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field id="cv-email" label="Email">{input('email', 'you@example.com', { type: 'email', autoComplete: 'email' })}</Field>
-                            <Field id="cv-phone" label="Phone">{input('phone', '+94 7x xxx xxxx', { type: 'tel', autoComplete: 'tel' })}</Field>
+                            <Field id="cv-email" label="Email" error={fieldErrors.email}>{input('email', 'you@example.com', { type: 'email', autoComplete: 'email', maxLength: LIMITS.email })}</Field>
+                            <Field id="cv-phone" label="Phone" error={fieldErrors.phone}>{input('phone', '+94 7x xxx xxxx', { type: 'tel', autoComplete: 'tel', maxLength: LIMITS.phone })}</Field>
                         </div>
                     </Card>
 
                     <Card className="space-y-4 p-5">
                         <h2 className="text-sm font-semibold text-slate-900">Summary and qualifications</h2>
-                        <Field id="cv-summary" label="Summary">
-                            <textarea id="cv-summary" name="summary" value={cvData.summary} placeholder="A short description of your skills and goals..." onChange={handleChange} rows={4} className={`${inputClass} resize-y`} />
+                        <Field id="cv-summary" label="Summary" error={fieldErrors.summary}>
+                            <textarea id="cv-summary" name="summary" value={cvData.summary} placeholder="A short description of your skills and goals..." onChange={handleChange} rows={4} maxLength={LIMITS.longText} className={`${inputClass} resize-y`} />
                         </Field>
-                        <Field id="cv-education" label="Education">{input('education', 'e.g. BSc (Hons) IT, KDU (2023 - 2027)')}</Field>
-                        <Field id="cv-skills" label="Skills" hint="Separate skills with commas.">
-                            <textarea id="cv-skills" name="skills" value={cvData.skills} placeholder="React, Python, SQL, Git" onChange={handleChange} rows={2} className={`${inputClass} resize-y`} />
+                        <Field id="cv-education" label="Education" error={fieldErrors.education}>{input('education', 'e.g. BSc (Hons) IT, KDU (2023 - 2027)', { maxLength: LIMITS.longText })}</Field>
+                        <Field id="cv-skills" label="Skills" hint="Separate skills with commas." error={fieldErrors.skills}>
+                            <textarea id="cv-skills" name="skills" value={cvData.skills} placeholder="React, Python, SQL, Git" onChange={handleChange} rows={2} maxLength={LIMITS.longText} className={`${inputClass} resize-y`} />
                         </Field>
-                        <Field id="cv-certifications" label="Certifications">{input('certifications', 'Optional')}</Field>
-                        <Field id="cv-publications" label="Publications">{input('publications', 'Optional')}</Field>
+                        <Field id="cv-certifications" label="Certifications" error={fieldErrors.certifications}>{input('certifications', 'Optional', { maxLength: LIMITS.longText })}</Field>
+                        <Field id="cv-publications" label="Publications" error={fieldErrors.publications}>{input('publications', 'Optional', { maxLength: LIMITS.longText })}</Field>
                     </Card>
 
                     <Card className="p-5">
@@ -479,13 +524,13 @@ const CVBuilder = () => {
                             onSubmit={(e) => { e.preventDefault(); fetchRepos(); }}
                         >
                             <label htmlFor="cv-github" className="sr-only">GitHub username</label>
-                            <input id="cv-github" placeholder="GitHub username" value={githubUser} onChange={(e) => setGithubUser(e.target.value)} className={inputClass} />
+                            <input id="cv-github" placeholder="GitHub username" value={githubUser} maxLength={LIMITS.github} onChange={(e) => { setGithubUser(e.target.value); setGithubError(''); setFieldErrors(prev => ({ ...prev, github: '' })); }} className={inputClass} />
                             <button type="submit" disabled={loading} className={`${btn.secondary} shrink-0`}>
                                 {loading ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
                                 Load
                             </button>
                         </form>
-                        {githubError && <p className="mt-2 text-xs text-red-600">{githubError}</p>}
+                        {(githubError || fieldErrors.github) && <p role="alert" className="mt-2 text-xs text-red-600">{githubError || fieldErrors.github}</p>}
                         {githubRepos.length > 0 && (
                             <ul className="mt-3 max-h-60 space-y-1.5 overflow-y-auto pr-1">
                                 {githubRepos.map(repo => {

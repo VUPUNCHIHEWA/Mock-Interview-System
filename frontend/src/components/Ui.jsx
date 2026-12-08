@@ -194,7 +194,7 @@ export const ScoreBar = ({ value, className = "h-1.5" }) => (
 );
 
 /** Labelled form field wrapper. */
-export const Field = ({ id, label, hint, icon, children }) => {
+export const Field = ({ id, label, hint, icon, error, children }) => {
   const Icon = icon;
   return (
     <div>
@@ -202,8 +202,12 @@ export const Field = ({ id, label, hint, icon, children }) => {
         {Icon && <Icon size={14} className="text-slate-400" />}
         {label}
       </label>
-      <div className="mt-1.5">{children}</div>
-      {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
+      <div className={`mt-1.5 ${error ? "[&_input]:border-red-400 [&_textarea]:border-red-400" : ""}`}>{children}</div>
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-600">{error}</p>
+      ) : (
+        hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>
+      )}
     </div>
   );
 };

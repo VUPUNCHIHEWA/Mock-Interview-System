@@ -4,37 +4,33 @@ from sqlalchemy.orm import Session
 import app.models as models
 
 
-def serialize_profile(profile):
-    if not profile:
-        return None
+FIELDS = ("full_name", "email", "university", "degree", "role", "github", "linkedin")
 
-    return {
-        "user_id": profile.user_id,
-        "full_name": profile.full_name,
-        "email": profile.email,
-        "university": profile.university,
-        "degree": profile.degree,
-        "role": profile.role,
-        "github": profile.github,
-        "linkedin": profile.linkedin,
-    }
+
+def _text(value):
+    return (value or "").strip() if isinstance(value, str) else ""
 
 
 def get_profile(user_id: int, db: Session):
-    profile = db.query(models.Profile).filter(models.Profile.user_id == user_id).first()
-    if not profile:
-        return {
-            "user_id": user_id,
-            "full_name": "",
-            "email": "",
-            "university": "",
-            "degree": "",
-            "role": "",
-            "github": "",
-            "linkedin": "",
-        }
+    """Profile for the Profile page.
 
-    return serialize_profile(profile)
+    The name and email are filled in automatically from the Sign up details
+    (users.name / users.email) when the Profile has none yet, so a new
+    student does not have to type them again (ASSUMPTIONS I31). Nothing is
+    saved here; the Profile row is only written when the student clicks Save.
+    """
+    profile = db.query(models.Profile).filter(models.Profile.user_id == user_id).first()
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+
+    data = {"user_id": user_id}
+    for field in FIELDS:
+        data[field] = _text(getattr(profile, field, "")) if profile else ""
+
+    if user:
+        data["full_name"] = data["full_name"] or _text(user.name)
+        data["email"] = data["email"] or _text(user.email)
+
+    return data
 
 
 def save_profile(user_id: int, data, db: Session):

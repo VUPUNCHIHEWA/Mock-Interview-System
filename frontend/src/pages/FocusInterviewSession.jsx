@@ -2,42 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-// ---------------------------------------------------------------------------
-// Focus Interview (voice + camera mode)
-//
-// A distraction-free, keyboard-only interview screen:
-//   * Nothing is shown on the screen except ONE small notification panel at
-//     the TOP-CENTRE of the screen - the place closest to a laptop camera -
-//     and the student's live camera view right under it, so the student
-//     never has to look away from the camera to read it.
-//   * Confidence (camera) measurement runs, for every question, from the
-//     moment the question starts being read aloud until the answer is
-//     submitted: (1) listening to the question, (2) thinking time after the
-//     question before pressing Enter (so the student cannot look at a phone
-//     or notes to prepare unseen), and (3) recording the answer. Saving an
-//     answer, waiting for the next question, and paused time (Shift) are
-//     NOT measured.
-//   * Each question is READ ALOUD (browser text-to-speech).
-//       Space = hear the question again, Enter = start answering,
-//       Enter = submit the answer, Enter = next question.
-//   * Answers are only SAVED during the interview. Gemini checks all the
-//     answers together at the end (no waiting for Gemini between questions).
-//   * No live scores are shown during the interview. Instead, whenever Head
-//     Pose or Eye Contact is below 100 in the latest frame, a short live hint
-//     says exactly what to do to get back to 100 (e.g. "Look up - at the
-//     camera", "Turn your head a little to the right").
-//   * Auto-replace: if the face is not detected for 30 seconds in a row while
-//     a question is in progress (listening / thinking / answering), a
-//     countdown is shown from the first moment the face is lost; at 0 that
-//     question is dropped (its camera data and recording are discarded and
-//     it does not count toward the 6) and a NEW question replaces it, which
-//     the student answers after coming back and pressing Enter (e.g. the
-//     student had to leave suddenly).
-//   * Shift = pause / resume, allowed ONLY between questions (when "Answer
-//     saved - press Enter for the next question" is shown). Once a question
-//     has been heard it cannot be paused, so a student cannot pause to look
-//     up an answer.
-// ---------------------------------------------------------------------------
+
 
 const API = "http://localhost:8000";
 
